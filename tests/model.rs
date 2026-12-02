@@ -1,7 +1,12 @@
 //! `AsHijri` as a model column, on the database in `HIJRI_TEST_DATABASE_URL`
 //! (SQLite in memory when it isn't set).
+//!
+//! Not on Windows: Laravel Rust 0.1.4 joins its base path to an SQLite database's
+//! file name and rebuilds the URL, which panics there on the drive letter
+//! (`sqlite://D:\…`, `InvalidPort`) before any test runs. `AsHijri` has no
+//! platform-specific code; CI covers it on Linux with SQLite, PostgreSQL and MySQL.
 
-#![cfg(feature = "database")]
+#![cfg(all(feature = "database", not(windows)))]
 
 mod common;
 
