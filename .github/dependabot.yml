@@ -1,0 +1,26 @@
+# Dependabot only opens PRs against develop. Release lines (N.x) receive
+# dependency updates through the normal port flow.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    target-branch: develop
+    labels:
+      - "area: dependencies"
+    schedule:
+      interval: weekly
+    groups:
+      development-dependencies:
+        dependency-type: development
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: develop
+    labels:
+      - "area: dependencies"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"

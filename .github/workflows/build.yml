@@ -1,0 +1,219 @@
+name: Build
+'on':
+  push:
+    branches:
+    - develop
+    - '[0-9]*.x'
+  pull_request:
+    branches:
+    - develop
+    - '[0-9]*.x'
+  workflow_dispatch: null
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  msrv:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.msrv.outputs.version }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Read the declared MSRV
+      id: msrv
+      shell: bash
+      run: |
+        version="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+        if [[ ! "$version" =~ ^1\.[0-9]+$ ]]; then
+          echo "Cargo.toml must declare rust-version as 1.N, got: $version" >&2
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+  style:
+    needs:
+    - msrv
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable --profile minimal --component rustfmt && rustup default stable
+    - name: Style
+      run: cargo xtask format-check
+  lint:
+    needs:
+    - style
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+    - name: Lint
+      run: cargo xtask lint
+    - name: Docs
+      run: cargo xtask doc
+  tests:
+    name: Tests - Rust ${{ matrix.rust }} - ${{ matrix.os }}
+    needs:
+    - msrv
+    - lint
+    strategy:
+      fail-fast: true
+      matrix:
+        rust:
+        - msrv
+        - stable
+        os:
+        - ubuntu-latest
+        - windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      shell: bash
+      run: |
+        toolchain="${{ matrix.rust == 'msrv' && needs.msrv.outputs.version || 'stable' }}"
+        rustup toolchain install "$toolchain" --profile minimal
+        rustup default "$toolchain"
+    - name: Run tests
+      run: cargo xtask test
+  dependencies:
+    name: Tests - ${{ matrix.dependencies }} versions
+    needs:
+    - lint
+    strategy:
+      fail-fast: true
+      matrix:
+        dependencies:
+        - minimal
+        - latest
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable nightly --profile minimal && rustup default stable
+    - name: Resolve minimal versions
+      if: ${{ matrix.dependencies == 'minimal' }}
+      run: cargo +nightly update -Z direct-minimal-versions
+    - name: Resolve latest versions
+      if: ${{ matrix.dependencies == 'latest' }}
+      run: cargo update
+    - name: Run tests
+      run: cargo xtask test
+  databases:
+    name: Tests - ${{ matrix.database }}
+    needs:
+    - lint
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+        - database: postgres
+          url: postgres://postgres:postgres@127.0.0.1:5432/hijri
+        - database: mysql
+          url: mysql://root:root@127.0.0.1:3306/hijri
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+        - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+        - 3306:3306
+        options: --health-cmd "mysqladmin ping -proot" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable --profile minimal && rustup default stable
+    - name: Run the model tests
+      env:
+        HIJRI_TEST_DATABASE_URL: ${{ matrix.url }}
+      run: cargo test --test model --features database,laravel-rust/database-${{ matrix.database }}
+  security:
+    needs:
+    - tests
+    - dependencies
+    - databases
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable --profile minimal && rustup default stable
+    - name: Install cargo-deny
+      run: cargo install cargo-deny --locked
+    - name: Security
+      run: cargo xtask security
+  semver:
+    if: ${{ github.event_name == 'pull_request' && github.base_ref != 'develop' }}
+    needs:
+    - tests
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable --profile minimal && rustup default stable
+    - name: Install cargo-semver-checks
+      run: cargo install cargo-semver-checks --locked
+    - name: Check semver against the latest release
+      run: cargo semver-checks --package pharaonic-laravel-hijri
+  package:
+    needs:
+    - security
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup Rust
+      run: rustup toolchain install stable --profile minimal && rustup default stable
+    - name: List the packaged files
+      run: cargo package --package pharaonic-laravel-hijri --list
+    - name: Build the packaged crate
+      run: cargo package --package pharaonic-laravel-hijri
+  quality:
+    name: Quality gate
+    if: ${{ always() }}
+    needs:
+    - msrv
+    - style
+    - lint
+    - tests
+    - dependencies
+    - databases
+    - security
+    - semver
+    - package
+    runs-on: ubuntu-latest
+    steps:
+    - name: Require every stage to succeed
+      env:
+        NEEDS_JSON: ${{ toJSON(needs) }}
+      run: |
+        python3 - <<'PY_CHECK'
+        import json, os, sys
+        results = json.loads(os.environ['NEEDS_JSON'])
+        # semver only runs on pull requests into a release line.
+        allowed = lambda name, result: result == 'success' or (name == 'semver' and result == 'skipped')
+        failed = {name: job['result'] for name, job in results.items() if not allowed(name, job['result'])}
+        if failed:
+            print('Required stages did not succeed:', failed)
+            sys.exit(1)
+        print('Every required stage succeeded.')
+        PY_CHECK

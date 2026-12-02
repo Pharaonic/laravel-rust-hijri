@@ -1,0 +1,40 @@
+# cargo deny check: advisories, licenses, bans and sources.
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+
+[licenses]
+version = 2
+# Permissive licenses compatible with MIT. Laravel Rust's dependencies add
+# Unicode-3.0 (ICU data), BSD-3-Clause, ISC, Zlib and CDLA-Permissive-2.0
+# (the webpki root certificates).
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unlicense",
+    "Unicode-3.0",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+# winx (Windows-only, through cap-std) adds the LLVM exception, which only
+# relaxes Apache-2.0.
+exceptions = [
+    { crate = "winx", allow = ["Apache-2.0 WITH LLVM-exception"] },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
