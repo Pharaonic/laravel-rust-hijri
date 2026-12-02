@@ -26,10 +26,10 @@ minijinja = ["laravel-rust/minijinja"]
 [dependencies]
 laravel-rust = { version = ">=0.1.4, <2.0.0", default-features = false }
 pharaonic-hijri = "1.1.0"
-serde_core = { version = "1.0.221", default-features = false, optional = true }
+serde_core = { version = "1.0.228", default-features = false, optional = true }
 
 [dev-dependencies]
-serde_json = "1.0.100"
+serde_json = "1.0.142"
 laravel-rust = { version = ">=0.1.4, <2.0.0", default-features = false, features = ["minijinja", "database-sqlite"] }
 
 [lints]
