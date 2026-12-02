@@ -1,0 +1,22 @@
+- Getting Started
+  - [Overview](#overview)
+  - [Installation](#installation)
+  - [Configuration](#configuration)
+  - [Basic Usage](#basic-usage)
+- Usage
+  - [Template Filter](#template-filter)
+  - [Validation](#validation)
+  - [Models](#models)
+  - [Dates in Your Code](#dates-in-code)
+  - [Cargo Features](#features)
+  - [AI Ready](#ai-ready)
+- API Reference
+  - [Types & Settings](#api-reference)
+  - [Coming from Laravel Hijri](#coming-from-laravel)
+- Examples
+  - [Use Cases](#examples)
+  - [Troubleshooting](#troubleshooting)
+- Community
+  - [Contributors](#contributors)
+- Upgrades
+  - [Upgrade Guide](#upgrade-guide)
