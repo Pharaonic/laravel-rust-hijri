@@ -5,7 +5,7 @@ Add the package with Cargo, then register its service provider.
 ### Requirements
 
 - Rust 1.99 or newer (the package's `rust-version`, the same as the framework's)
-- [Laravel Rust](https://laravel.com/rust) 0.1.4 or later, below 2.0
+- [Laravel Rust](https://laravel.com/rust) 0.3 or later, below 2.0
 - MiniJinja views, only for the `hijri` template filter
 
 ### Cargo Installation
