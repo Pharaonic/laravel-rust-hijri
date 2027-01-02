@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 1.1.0 - Unreleased
+
+### Fixed
+
+- The `database` feature compiles with Laravel Rust 0.3 and later, which renamed `AnyRow` to `Row`.
+
+### Compatibility
+
+- Requires Laravel Rust 0.3.0 or later, below 2.0. Applications on 0.1 or 0.2 stay on `pharaonic-laravel-hijri` `=1.0.0`.
+
 ## 1.0.0 - 2026-12-02
 
 ### Added
