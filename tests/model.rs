@@ -25,13 +25,15 @@ struct Event {
     ends_on: Option<AsHijri>,
 }
 
+db::migrations!(fn migrations = "tests/migrations");
+
 fn configure() -> ApplicationBuilder {
     let url =
         std::env::var("HIJRI_TEST_DATABASE_URL").unwrap_or_else(|_| "sqlite://:memory:".to_owned());
 
     common::configure()
         .with_env("DATABASE_URL", url)
-        .with_migrations(db::migrations!("tests/migrations"))
+        .with_migrations(migrations())
         .refresh_database()
 }
 

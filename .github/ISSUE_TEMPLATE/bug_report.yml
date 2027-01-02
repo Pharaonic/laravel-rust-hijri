@@ -42,7 +42,7 @@ body:
     id: laravel-rust-version
     attributes:
       label: Laravel Rust version
-      placeholder: "e.g. 0.1.4"
+      placeholder: "e.g. 0.7.0"
     validations:
       required: true
 
