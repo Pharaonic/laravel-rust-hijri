@@ -3,7 +3,7 @@
 use std::fmt;
 
 use laravel::context::Context;
-use laravel::db::{AnyRow, Decode, Nullable, Value};
+use laravel::db::{Decode, Nullable, Row, Value};
 use laravel::time::civil;
 use pharaonic_hijri::{Converter, Error, HijriDate};
 use serde_core::{Serialize, Serializer};
@@ -126,7 +126,7 @@ impl Serialize for AsHijri {
 }
 
 impl Decode for AsHijri {
-    fn decode(row: &AnyRow, index: usize) -> laravel::Result<Self> {
+    fn decode(row: &Row, index: usize) -> laravel::Result<Self> {
         let date = civil::Date::decode(row, index)?;
 
         Ok(Self::from_gregorian(date, configured_converter()?)?)

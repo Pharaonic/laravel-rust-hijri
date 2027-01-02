@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-1.99%2B-DEA584?style=flat-square&logo=rust&logoColor=white" alt="Rust Version"></a>
-  <a href="https://laravel.com/rust"><img src="https://img.shields.io/badge/Laravel%20Rust-0.1.4%20%E2%80%93%201.x-F05340?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Rust Version"></a>
+  <a href="https://laravel.com/rust"><img src="https://img.shields.io/badge/Laravel%20Rust-0.3%20%E2%80%93%201.x-F05340?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Rust Version"></a>
   <a href="https://pharaonic.dev/packages/laravel-rust/hijri#ai-ready" target="_blank"><img src="https://img.shields.io/static/v1?label=AI%20Ready&message=Agent%20Skills&color=8B5CF6&style=flat-square" alt="AI Ready: Agent Skills"></a>
   <a href="LICENSE"><img src="https://img.shields.io/crates/l/pharaonic-laravel-hijri?style=flat-square&color=brightgreen" alt="License"></a>
   <a href="https://github.com/Pharaonic/laravel-rust-hijri/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pharaonic/laravel-rust-hijri/build.yml?branch=develop&style=flat-square&label=build" alt="Build"></a>

@@ -10,9 +10,9 @@ The [Laravel Rust](https://laravel.com/rust) integration of [`pharaonic-hijri`](
 
 | Line | Status | Rust (MSRV) | Laravel Rust | pharaonic-hijri |
 |---|---|---|---|---|
-| `1.x` | active | 1.99 | `>=0.1.4, <2.0.0` | `^1.1.0` |
+| `1.x` | active | 1.99 | `>=0.3.0, <2.0.0` | `^1.1.0` |
 
-Laravel Rust is in beta. This package opened `1.x` while the framework is `0.x` (owner decision, 2026-12-02), and `1.x` accepts every framework release from `0.1.4` below `2.0.0` (owner decision, 2026-12-02), so applications aren't held back by the beta's `0.x` minors. Cargo picks the application's framework version, so CI only proves the newest one: on each framework release, run the gate against it and fix `1.x` without a breaking change; a framework release that forces a break in this package's public API opens the next major line, and `1.x` then caps its range below that framework release in a patch. Re-read the framework's docs and `UPGRADE.md` before each framework update.
+Laravel Rust is in beta. This package opened `1.x` while the framework is `0.x` (owner decision, 2026-12-02), and `1.x` accepts every framework release from `0.3.0` below `2.0.0` (from `0.1.4` until 1.1.0: framework 0.3 renamed `AnyRow` to `Row`, which the `AsHijri` column names), so applications aren't held back by the beta's `0.x` minors. Cargo picks the application's framework version, so CI only proves the newest one: on each framework release, run the gate against it and fix `1.x` without a breaking change; a framework release that forces a break in this package's public API opens the next major line, and `1.x` then caps its range below that framework release in a patch. Re-read the framework's docs and `UPGRADE.md` before each framework update.
 
 ## Public API invariants
 
